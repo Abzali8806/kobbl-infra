@@ -53,20 +53,22 @@ resource "aws_codebuild_project" "image_builder" {
     }
   }
 
-  # Source configuration
-  source {
-    type            = var.github_repo_url != "" ? "GITHUB" : "NO_SOURCE"
-    location        = var.github_repo_url
-    buildspec       = "buildspec.yml"
-    git_clone_depth = 1
+  # Source configuration for GitHub
+  dynamic "source" {
+    for_each = var.github_repo_url != "" ? [1] : []
+    content {
+      type            = "GITHUB"
+      location        = var.github_repo_url
+      buildspec       = "buildspec.yml"
+      git_clone_depth = 1
 
-    git_submodules_config {
-      fetch_submodules = false
+      git_submodules_config {
+        fetch_submodules = false
+      }
     }
   }
 
-  # Use NO_SOURCE if no GitHub repo provided
-  # In this case, buildspec will need to be provided via API call
+  # Source configuration for NO_SOURCE (buildspec provided via API)
   dynamic "source" {
     for_each = var.github_repo_url == "" ? [1] : []
     content {

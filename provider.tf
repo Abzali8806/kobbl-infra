@@ -15,9 +15,9 @@ terraform {
   # 3. Run: terraform init -migrate-state
   
   backend "s3" {
-    bucket         = "kobbl-terraform-state-YOUR-ACCOUNT-ID"  # Change this!
+    bucket         = "kobbl-terraform-state"
     key            = "workflow-executor/terraform.tfstate"
-    region         = "us-east-1"  # Change to match your aws_region variable
+    region         = "us-east-1"
     dynamodb_table = "kobbl-terraform-locks"
     encrypt        = true
   }
