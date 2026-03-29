@@ -1,0 +1,77 @@
+name: Terraform Apply
+
+on:
+  # Auto-apply when merged to main
+  push:
+    branches:
+      - main
+  # Manual trigger — useful for applying without a code change or destroying infrastructure
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action to perform"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - apply
+          - destroy
+
+env:
+  TF_VERSION: "1.9.0"
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+jobs:
+  apply:
+    name: Terraform ${{ github.event.inputs.action || 'apply' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Apply
+        if: ${{ github.event.inputs.action != 'destroy' }}
+        run: |
+          terraform apply \
+            -auto-approve \
+            -no-color
+
+      - name: Terraform Destroy
+        if: ${{ github.event.inputs.action == 'destroy' }}
+        run: |
+          echo "⚠️  WARNING: Destroying all ECS infrastructure..."
+          echo "This will delete:"
+          echo "  - ECR repository and all Docker images"
+          echo "  - ECS cluster and task definitions"
+          echo "  - IAM roles"
+          echo "  - CloudWatch log groups"
+          echo "  - Security groups"
+          echo ""
+          terraform destroy \
+            -auto-approve \
+            -no-color
+
+      - name: Show Outputs
+        if: ${{ github.event.inputs.action != 'destroy' }}
+        run: |
+          echo "=== Infrastructure Outputs ==="
+          terraform output -no-color 2>/dev/null || true
+          echo ""
+          echo "=== App URL ==="
+          terraform output -raw app_url 2>/dev/null || true

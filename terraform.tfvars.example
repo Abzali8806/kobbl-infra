@@ -1,0 +1,78 @@
+# ============================================================================
+# Kobbl Workflow Executor Infrastructure - Example Variables
+# ============================================================================
+# Copy this file to terraform.tfvars and customize as needed
+
+# ============================================================================
+# General Configuration
+# ============================================================================
+
+aws_region  = "us-east-1"
+environment = "dev" # dev, staging, or prod
+project_name = "kobbl"
+
+# ============================================================================
+# ECR Configuration
+# ============================================================================
+
+ecr_repository_name      = "kobbl/workflow-executor"
+ecr_image_tag_mutability = "MUTABLE"
+ecr_scan_on_push         = true
+
+# ============================================================================
+# ECS Configuration
+# ============================================================================
+
+ecs_cluster_name   = "kobbl-workflow-executor"
+ecs_task_family    = "kobbl-executor-task"
+ecs_task_cpu       = 512  # 0.5 vCPU
+ecs_task_memory    = 1024 # 1 GB
+ecs_container_name = "kobbl-executor"
+
+# ============================================================================
+# CodeBuild Configuration
+# ============================================================================
+
+codebuild_project_name = "kobbl-executor-image-builder"
+codebuild_compute_type = "BUILD_GENERAL1_MEDIUM"
+codebuild_image        = "aws/codebuild/standard:7.0"
+codebuild_timeout      = 20 # minutes
+
+# GitHub repository (optional - leave empty if providing buildspec via API)
+github_repo_url = "https://github.com/your-org/kobbl.git"
+github_branch   = "main"
+
+# ============================================================================
+# Networking Configuration
+# ============================================================================
+
+# Use default VPC (true) or create new VPC (false)
+use_default_vpc = true
+
+# Only used if use_default_vpc = false
+vpc_cidr = "10.0.0.0/16"
+
+# ============================================================================
+# CloudWatch Configuration
+# ============================================================================
+
+log_retention_days = 7 # Options: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, etc.
+
+# ============================================================================
+# Cost Optimization
+# ============================================================================
+
+# Use FARGATE_SPOT for 70% cost savings (may have occasional interruptions)
+use_fargate_spot = true
+
+# Enable CloudWatch Container Insights (adds ~$0.30/month per task)
+enable_container_insights = true
+
+# ============================================================================
+# Database Configuration (for ECS tasks)
+# ============================================================================
+# Note: It's recommended to store these in AWS Secrets Manager
+# and reference them in the ECS task definition instead of hardcoding
+
+# database_url = "postgresql://user:pass@host:5432/kobbl"
+# redis_url    = "redis://host:6379/0"

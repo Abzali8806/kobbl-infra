@@ -1,0 +1,45 @@
+# Terraform state files — NEVER commit these
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Terraform working directory
+.terraform/
+
+# Note: .terraform.lock.hcl should be committed to lock provider versions
+# Uncomment the line below if you want to ignore it (not recommended for teams)
+# .terraform.lock.hcl
+
+# Variable files with secrets — use GitHub Actions secrets instead
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config
+.terraformrc
+terraform.rc
+
+# macOS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.*
+!.env.example
+env_vars.json
